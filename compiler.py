@@ -2,98 +2,114 @@ import re
 
 class WhileCompiler:
 
-    def __init__(self, source):
-        self.source = source
+    def __init__(self, source_code):
+        self.source_code = source_code
         self.label = 1
         self.temp = 1
 
+    # Membuat label baru
     def new_label(self):
-        label = f"L{self.label}"
+        lbl = f"L{self.label}"
         self.label += 1
-        return label
+        return lbl
 
+    # Membuat temporary variable
     def new_temp(self):
-        temp = f"t{self.temp}"
+        tmp = f"t{self.temp}"
         self.temp += 1
-        return temp
+        return tmp
 
-    # Analisis Leksikal
+    # ==========================
+    # 1. ANALISIS LEKSIKAL
+    # ==========================
     def lexical_analysis(self):
         pattern = r'while|[A-Za-z_]\w*|\d+|<=|>=|==|!=|<|>|\+|-|\*|/|=|\(|\)|\{|\}'
-        tokens = re.findall(pattern, self.source)
+        tokens = re.findall(pattern, self.source_code)
+
+        print("===== ANALISIS LEKSIKAL =====")
+        print(tokens)
+
         return tokens
 
-    # Analisis Sintaksis
+    # ==========================
+    # 2. ANALISIS SINTAKSIS
+    # ==========================
     def syntax_analysis(self, tokens):
 
         if tokens[0] != "while":
-            raise SyntaxError("Harus diawali keyword while")
+            raise SyntaxError("Keyword while tidak ditemukan.")
 
         ast = {
             "type": "While",
-            "condition": tokens[2:5],
-            "body": tokens[7:12]
+            "condition": {
+                "left": tokens[2],
+                "operator": tokens[3],
+                "right": tokens[4]
+            },
+            "body": {
+                "variable": tokens[7],
+                "operator": tokens[10],
+                "value": tokens[11]
+            }
         }
+
+        print("\n===== ABSTRACT SYNTAX TREE =====")
+        print(ast)
 
         return ast
 
-    # Analisis Semantik
+    # ==========================
+    # 3. ANALISIS SEMANTIK
+    # ==========================
     def semantic_analysis(self, ast):
 
-        cond = ast["condition"]
+        print("\n===== ANALISIS SEMANTIK =====")
 
-        if not cond[0].isidentifier():
+        if not ast["condition"]["left"].isidentifier():
             raise Exception("Identifier tidak valid")
 
-        if cond[1] not in ["<", ">", "<=", ">=", "==", "!="]:
+        if ast["condition"]["operator"] not in ["<", ">", "<=", ">=", "==", "!="]:
             raise Exception("Operator tidak valid")
 
-        if not cond[2].isdigit():
-            raise Exception("Nilai harus angka")
+        if not ast["condition"]["right"].isdigit():
+            raise Exception("Nilai harus berupa angka")
 
-        print("Semantic Analysis : VALID")
+        print("Semantik VALID")
 
-    # Three Address Code
+    # ==========================
+    # 4. GENERASI TAC
+    # ==========================
     def generate_TAC(self, ast):
+
+        print("\n===== THREE ADDRESS CODE =====")
 
         L1 = self.new_label()
         L2 = self.new_label()
         T1 = self.new_temp()
 
-        cond = ast["condition"]
-        body = ast["body"]
+        print(f"{L1}:")
+        print(f"ifFalse {ast['condition']['left']} {ast['condition']['operator']} {ast['condition']['right']} goto {L2}")
+        print(f"{T1} = {ast['body']['variable']} + {ast['body']['value']}")
+        print(f"{ast['body']['variable']} = {T1}")
+        print(f"goto {L1}")
+        print(f"{L2}:")
 
-        tac = []
 
-        tac.append(f"{L1}:")
-        tac.append(f"ifFalse {cond[0]} {cond[1]} {cond[2]} goto {L2}")
-        tac.append(f"{T1} = {body[2]} + {body[4]}")
-        tac.append(f"{body[0]} = {T1}")
-        tac.append(f"goto {L1}")
-        tac.append(f"{L2}:")
-
-        return tac
-
+# ==========================
+# MAIN PROGRAM
+# ==========================
 
 source = "while ( x < 10 ) { x = x + 1 }"
 
-compiler = WhileCompiler(source)
-
-print("===== SOURCE CODE =====")
+print("SOURCE CODE")
 print(source)
 
-print("\n===== LEXICAL ANALYSIS =====")
+compiler = WhileCompiler(source)
+
 tokens = compiler.lexical_analysis()
-print(tokens)
 
-print("\n===== SYNTAX ANALYSIS =====")
 ast = compiler.syntax_analysis(tokens)
-print(ast)
 
-print("\n===== SEMANTIC ANALYSIS =====")
 compiler.semantic_analysis(ast)
 
-print("\n===== THREE ADDRESS CODE =====")
-
-for line in compiler.generate_TAC(ast):
-    print(line)
+compiler.generate_TAC(ast)
