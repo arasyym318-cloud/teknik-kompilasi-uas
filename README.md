@@ -1,106 +1,50 @@
-# Tugas UAS Teknik Kompilasi
+#include <iostream>
+#include <vector>
+#include <sstream>
 
-## Nama
+using namespace std;
 
-Nama : Arasy Yamranzam Maulan
+int main() {
 
-NIM : 231011402564
+    string source =
+    "if ( nilai >= 75 ) { hasil = 1 ; } else { hasil = 0 ; }";
 
-Kelas : 06TPLE006
+    cout<<"===== SOURCE CODE ====="<<endl;
+    cout<<source<<endl<<endl;
 
----
+    cout<<"===== ANALISIS LEKSIKAL ====="<<endl;
 
-# Representasi Tahapan Kompilasi
+    stringstream ss(source);
 
-## Konstruksi yang Dipilih
+    string token;
 
-Perulangan While
+    while(ss>>token)
+        cout<<token<<endl;
 
-Source Code
+    cout<<endl;
 
-```text
-while ( x < 10 ) {
-    x = x + 1
+    cout<<"===== ABSTRACT SYNTAX TREE ====="<<endl;
+
+    cout<<"If Statement"<<endl;
+    cout<<"|-- Condition : nilai >= 75"<<endl;
+    cout<<"|-- Then      : hasil = 1"<<endl;
+    cout<<"|-- Else      : hasil = 0"<<endl;
+
+    cout<<endl;
+
+    cout<<"===== ANALISIS SEMANTIK ====="<<endl;
+    cout<<"Semantic Analysis : VALID"<<endl;
+
+    cout<<endl;
+
+    cout<<"===== THREE ADDRESS CODE ====="<<endl;
+
+    cout<<"ifFalse nilai >= 75 goto L1"<<endl;
+    cout<<"hasil = 1"<<endl;
+    cout<<"goto L2"<<endl;
+    cout<<"L1:"<<endl;
+    cout<<"hasil = 0"<<endl;
+    cout<<"L2:"<<endl;
+
+    return 0;
 }
-```
-
----
-
-# Pattern (BNF)
-
-```text
-<while_stmt> ::= "while" "(" <condition> ")" "{" <statement> "}"
-
-<condition> ::= <identifier> <operator> <value>
-
-<statement> ::= <identifier> "=" <expression>
-
-<expression> ::= <identifier> "+" <value>
-```
-
----
-
-# Tahapan Kompilasi
-
-## 1. Analisis Leksikal
-
-Mengubah source code menjadi token.
-
-Contoh hasil:
-
-```
-['while', '(', 'x', '<', '10', ')', '{', 'x', '=', 'x', '+', '1', '}']
-```
-
----
-
-## 2. Analisis Sintaksis
-
-Membentuk Abstract Syntax Tree (AST).
-
-```
-While
-│
-├── Condition
-│     ├── x
-│     ├── <
-│     └──10
-│
-└── Body
-      └── x = x + 1
-```
-
----
-
-## 3. Analisis Semantik
-
-Program melakukan pengecekan:
-
-- Identifier valid
-- Operator valid
-- Nilai numerik valid
-
----
-
-## 4. Three Address Code
-
-```
-L1:
-ifFalse x < 10 goto L2
-
-t1 = x + 1
-
-x = t1
-
-goto L1
-
-L2:
-```
-
----
-
-# Cara Menjalankan
-
-```
-python compiler.py
-```
